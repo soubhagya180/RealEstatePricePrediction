@@ -1,0 +1,40 @@
+=================================================
+BENGALURU REAL ESTATE PROJECT - CHANGES SUMMARY
+=================================================
+
+Here is a simple, step-by-step breakdown of everything that was modified in your project to fix issues and add the new "Balcony" feature:
+
+1. FIXED CSS COMPATIBILITY ISSUE (static/app.css)
+-------------------------------------------------
+- Issue: In your CSS file, the property `-webkit-background-clip: text` was used to create a gradient heading. This is a vendor-prefixed property that linters highlight as non-standard.
+- Fix: We added the standard `background-clip: text;` right next to it so it is fully compatible with all modern browsers without throwing warnings.
+
+2. ADDED "BALCONY" FEATURE TO THE MACHINE LEARNING PIPELINE (model_pipeline.py)
+-------------------------------------------------
+- What was done: Originally, the 'balcony' column was being completely dropped from the dataset (`df = df.drop(['balcony', ...])`). We removed 'balcony' from that drop list so the data is kept.
+- Handling Missing Values: The existing `df.dropna()` automatically drops rows where balcony data is missing, which keeps things simple and clean.
+- Feature Ordering: We updated the `predict_price` function inside this file so it dynamically looks for the `balcony` feature position and inserts the value accurately.
+- Retraining: The script was executed once, successfully generating an updated `model.pkl` and `columns.json` that now knows how to handle balconies!
+
+3. UPDATED LOCAL COMMAND LINE TESTING (predict.py)
+-------------------------------------------------
+- What was done: We updated the `predict_price` function in `predict.py` to securely fetch the position of the 'balcony' feature and pass it to the model.
+- Prompting User: We added an `input()` prompt asking the user "Number of Balconies" so you can test it directly from the terminal.
+
+4. UPDATED THE FLASK BACKEND API (server.py)
+-------------------------------------------------
+- What was done: The `/predict_home_price` web route needed to know that a new "balcony" parameter would be arriving from the website.
+- Fix: We added code to extract `request.form.get('balcony', 0)`, convert it to an integer, and place it exactly where the machine learning model expects it when calculating the final estimated price.
+
+5. UPDATED THE FRONTEND INTERFACE (templates/app.html & static/app.js)
+-------------------------------------------------
+- HTML Interface: We added a new section right below "BHK" and "Bathrooms" in `app.html`. It contains simple, stylish radio buttons (0, 1, 2, 3+) so the user can select how many balconies the property has.
+- JavaScript Logic: In `app.js`, we introduced a new function called `getBalconyValue()`. When the user clicks "Estimate Price", this function scans to see which balcony radio button is clicked, and attaches that number to the data sent to the backend API (`server.py`).
+
+SUMMARY OF HOW IT ALL WORKS TOGETHER NOW:
+-----------------------------------------
+1. The user selects an area, BHK, Bathrooms, and now Balcony on the website.
+2. `app.js` bundles these 4 numbers and sends them to `/predict_home_price`.
+3. `server.py` receives the data, formats it into an array, and feeds it to `model.pkl`.
+4. The Machine Learning model predicts the exact price based on all 4 factors (plus location).
+5. The price is sent back to `app.js` and displayed elegantly on the screen.

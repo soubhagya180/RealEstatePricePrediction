@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bengaluru Home Price Prediction</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+    </div>
+    <div class="glass-container">
+        <h1>Predict Property Price</h1>
+        <p class="subtitle">Enter the details of a home in Bengaluru to get an AI-powered price estimate.</p>
+        
+        <form class="form" id="predictForm">
+            <div class="input-group">
+                <label for="uiSqft">Area (Square Feet)</label>
+                <input class="input" type="number" id="uiSqft" name="total_sqft" placeholder="e.g., 1000">
+            </div>
+            
+            <div class="flex-row">
+                <div class="input-group">
+                    <label>BHK</label>
+                    <div class="radio-group" id="uiBHK">
+                        <input type="radio" id="radio-bhk-1" name="bhk" value="1"/>
+                        <label for="radio-bhk-1">1</label>
+                        <input type="radio" id="radio-bhk-2" name="bhk" value="2" checked/>
+                        <label for="radio-bhk-2">2</label>
+                        <input type="radio" id="radio-bhk-3" name="bhk" value="3"/>
+                        <label for="radio-bhk-3">3</label>
+                        <input type="radio" id="radio-bhk-4" name="bhk" value="4"/>
+                        <label for="radio-bhk-4">4</label>
+                        <input type="radio" id="radio-bhk-5" name="bhk" value="5"/>
+                        <label for="radio-bhk-5">5+</label>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Bathrooms</label>
+                    <div class="radio-group" id="uiBath">
+                        <input type="radio" id="radio-bath-1" name="bath" value="1"/>
+                        <label for="radio-bath-1">1</label>
+                        <input type="radio" id="radio-bath-2" name="bath" value="2" checked/>
+                        <label for="radio-bath-2">2</label>
+                        <input type="radio" id="radio-bath-3" name="bath" value="3"/>
+                        <label for="radio-bath-3">3</label>
+                        <input type="radio" id="radio-bath-4" name="bath" value="4"/>
+                        <label for="radio-bath-4">4</label>
+                        <input type="radio" id="radio-bath-5" name="bath" value="5"/>
+                        <label for="radio-bath-5">5+</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Balcony</label>
+                <div class="radio-group" id="uiBalcony">
+                    <input type="radio" id="radio-bal-0" name="balcony" value="0"/>
+                    <label for="radio-bal-0">0</label>
+                    <input type="radio" id="radio-bal-1" name="balcony" value="1" checked/>
+                    <label for="radio-bal-1">1</label>
+                    <input type="radio" id="radio-bal-2" name="balcony" value="2"/>
+                    <label for="radio-bal-2">2</label>
+                    <input type="radio" id="radio-bal-3" name="balcony" value="3"/>
+                    <label for="radio-bal-3">3+</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="uiLocations">Neighborhood / Location</label>
+                <select class="input select" id="uiLocations" name="location">
+                    <option value="" disabled selected>Loading locations...</option>
+                </select>
+            </div>
+
+            <button class="submit-btn" type="button" onclick="onClickedEstimatePrice()">Estimate Price</button>
+        </form>
+        
+        <div id="uiEstimatedPrice" class="result">
+            <h2 id="priceResult"></h2>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

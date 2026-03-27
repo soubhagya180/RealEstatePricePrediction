@@ -1,0 +1,71 @@
+BENGALURU REAL ESTATE PRICE PREDICTION - ARCHITECTURE EXPLANATION
+=================================================================
+
+Here is a complete, step-by-step breakdown of how your entire Bengaluru Real Estate Price Prediction project works from start to finish. 
+
+The project is built in three main layers: 
+1. The Brain (Machine Learning Model)
+2. The Bridge (Backend Server)
+3. The Face (Frontend Interface)
+
+Let's walk through how they all connect.
+
+---
+
+Step 1: The Brain (Data Cleaning & Model Training)
+Files: Bengaluru_House_Data.csv & model_pipeline.py
+
+Before the AI can predict anything, it needs to learn from past data. 
+- You have a dataset (Bengaluru_House_Data.csv) filled with thousands of past real estate listings in Bengaluru.
+- The model_pipeline.py script reads this raw data and cleans it. It removes messy rows, drops columns that aren't useful (like availability or society name), but keeps crucial features: Square Footage, BHK, Bathrooms, Location, and now Balcony.
+- It handles outliers (like a 1000 sqft house claiming to have 10 bedrooms, which is obviously fake) and filters them out.
+- Once the data is perfectly clean, it feeds this data into a Linear Regression Algorithm to find the mathematical relationship between the features (like BHK/Balcony) and the final Price.
+- Finally, it saves the trained "brain" inside two tiny files: 
+  - model.pkl: The actual trained algorithm.
+  - columns.json: A list of the exact features the model learned (so it knows what order to expect them in later).
+
+---
+
+Step 2: The Local Tester (Command Line Tool)
+File: predict.py
+
+Before connecting the model to a website, you need a way to make sure the math works locally on your computer.
+- predict.py automatically loads model.pkl and columns.json. 
+- When you run it using `python predict.py`, it acts like a calculator in your terminal. It asks you to punch in a Location, Sqft, BHK, Bathrooms, and Balcony. 
+- It bundles those answers into an array (like [1000, 2, 2, 1, 'Whitefield']) and hands that array securely to the loaded model, which immediately spits back the predicted price in Lakhs. 
+
+---
+
+Step 3: The Bridge (Flask Backend Server)
+File: server.py
+
+To let regular people use your tool on the internet, you can't force them to use a terminal. You need a web server. 
+- You used Flask (a Python library) to create a web API.
+- When you run `python server.py`, two main things happen:
+  1. It silently loads the trained model.pkl and columns.json into the server's memory.
+  2. It starts listening on your computer's port 5000 (which is why you visit http://127.0.0.1:5000 in your browser).
+- It opens up special "routes" (like online doors). 
+  - The /get_location_names route automatically sends a list of every clean neighborhood to the frontend website.
+  - The /predict_home_price route is waiting for the website to send it form answers (BHK, Bathrooms, Sqft, Balconies). When it receives them, it formats them exactly like predict.py did, asks the AI model for the price, and ships that price back to the website.
+
+---
+
+Step 4: The Face (Frontend UI)
+Files: templates/app.html, static/app.css, static/app.js
+
+This is the beautiful, glass-morphism website that the user sees and interacts with.
+- app.html: Creates the structure of the webpage. This is where the radio buttons for BHK, Bathrooms, and the new Balcony options exist. It also holds the dropdown menu for locations and the "Estimate Price" button.
+- app.css: Makes the webpage look stunning. It adds the floating colorful blobs in the background, shapes the input boxes, and fixes the gradient text heading (the -webkit-background-clip fix we did earlier).
+- app.js: The hidden messenger robot of the website. 
+  - When the page loads, it sneaks over to the server's /get_location_names door, grabs all the locations, and neatly fills out the HTML dropdown menu so the user can easily click one.
+  - When the user clicks "Estimate Price", app.js wakes up, scans the form using functions like getBHKValue() and the new getBalconyValue(), packages those numbers seamlessly, and POSTs them to the server's /predict_home_price door. 
+  - Upon receiving the calculated price from server.py, the JavaScript dynamically updates the massive green text area on your screen to say `₹ [PRICE] Lakhs`.
+
+---
+
+Tying It all Together:
+If a user selects 2 BHK, 2 Bathrooms, 1 Balcony, 1500 sqft in Whitefield:
+1. app.js (Frontend) grabs those 5 values and shoots them to server.py (Backend).
+2. server.py organizes them properly into a single list and asks model.pkl (Model) what it thinks.
+3. model.pkl uses the math it learned from model_pipeline.py (Data phase) to calculate the price.
+4. The calculated price is sent back down the chain to app.js, which displays it beautifully on app.html for the user to read!
