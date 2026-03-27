@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify, render_template
 import json
 import numpy as np
 import joblib
+import os
 
 app = Flask(__name__)
 
@@ -15,14 +16,19 @@ def load_saved_artifacts():
     global __locations
     global __model
 
-    with open('./columns.json', 'r') as f:
+    base_path = os.path.dirname(os.path.abspath(__file__))
+
+    with open(os.path.join(base_path, 'columns.json'), 'r') as f:
         __data_columns = json.load(f)['data_columns']
         __locations = [item for item in __data_columns if item not in ('total_sqft', 'bath', 'bhk', 'balcony')]
 
     if __model is None:
-        with open('./model.pkl', 'rb') as f:
+        with open(os.path.join(base_path, 'model.pkl'), 'rb') as f:
             __model = joblib.load(f)
     print("Loading saved artifacts...done")
+
+# Call the function so it executes when Vercel imports the server
+load_saved_artifacts()
 
 @app.route('/')
 def home():
@@ -65,5 +71,4 @@ def predict_home_price():
 
 if __name__ == "__main__":
     print("Starting Python Flask Server For Home Price Prediction...")
-    load_saved_artifacts()
     app.run(debug=True, port=5000)
